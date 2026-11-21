@@ -11,7 +11,7 @@
 #include <ruby/re.h>
 
 
-#define SUPPLEMENT_VERSION "2.34"
+#define SUPPLEMENT_VERSION "2.35"
 
 
 
