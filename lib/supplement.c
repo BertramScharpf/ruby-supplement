@@ -15,9 +15,6 @@
 
 
 
-#define SPL_CSTR(s) rb_str_new( (s), sizeof (s) - 1)
-
-
 static long  supplement_args_len_default( int, VALUE *);
 static void  supplement_ary_assure_notempty( VALUE);
 static VALUE supplement_index_blk( VALUE);
@@ -138,12 +135,14 @@ VALUE
 rb_module_plain_name( VALUE cls)
 {
     VALUE n;
+    VALUE c;
     VALUE i;
 
     n = rb_str_dup( rb_funcall( cls, rb_intern( "name"), 0));
-    i = rb_funcall( n, rb_intern( "rindex"), 1, SPL_CSTR( supplement_scope));
+    c = rb_str_new2( supplement_scope);
+    i = rb_funcall( n, rb_intern( "rindex"), 1, c);
     if (!NIL_P( i)) {
-        i = rb_funcall( i, rb_intern( "+"), 1, INT2FIX( 2));
+        i = rb_funcall( i, rb_intern( "+"), 1, LONG2NUM( rb_str_strlen( c)));
         rb_funcall( n, rb_intern( "slice!"), 2, INT2FIX( 0), i);
     }
     return n;
@@ -258,9 +257,7 @@ VALUE
 rb_str_eat( int argc, VALUE *argv, VALUE str)
 {
     VALUE val;
-    int n;
-    int l;
-    int r;
+    long n, l, r;
 
     n = l = rb_str_strlen( str);
     if (rb_scan_args( argc, argv, "01", &val) == 1) {
@@ -305,8 +302,7 @@ rb_str_eat( int argc, VALUE *argv, VALUE str)
 VALUE
 rb_str_cut_bang( VALUE str, VALUE len)
 {
-    int l;
-    int n;
+    long l, n;
 
     rb_str_modify( str);
     l = NUM2INT( len);
@@ -355,7 +351,7 @@ VALUE
 rb_str_rest( int argc, VALUE *argv, VALUE str)
 {
     VALUE n;
-    long l, beg, len;
+    long l, beg;
 
     beg = rb_scan_args( argc, argv, "01", &n) == 1 ? NUM2LONG( n) : 1;
     if (beg < 0)
@@ -469,8 +465,7 @@ rb_str_axe_bang( int argc, VALUE *argv, VALUE str)
     oldlen = rb_str_strlen( str);
     if (newlen < oldlen) {
         VALUE ell;
-        long le;
-        long re;
+        long le, re;
 
         rb_str_update( str, newlen, oldlen - newlen, rb_str_new( NULL, 0));
         ell = rb_str_new2( supplement_ellipse);
@@ -1201,7 +1196,7 @@ supplement_do_unumask( VALUE v)
 VALUE
 rb_dir_s_current( VALUE dir)
 {
-    VALUE dot = SPL_CSTR( supplement_dot);
+    VALUE dot = rb_str_new2( supplement_dot);
     return rb_funcall_passing_block( dir, rb_intern( "open"), 1, &dot);
 }
 
@@ -1393,7 +1388,7 @@ void Init_supplement( void)
     rb_define_method( rb_cObject, "nil_if", rb_obj_nil_if, 1);
     rb_define_method( rb_mKernel, "tap!", rb_krn_tap_bang, 0);
 
-    rb_define_global_const("SUPPLEMENT_VERSION", rb_obj_freeze( SPL_CSTR(SUPPLEMENT_VERSION)));
+    rb_define_global_const("SUPPLEMENT_VERSION", rb_obj_freeze( rb_str_new2(SUPPLEMENT_VERSION)));
 
     rb_define_method( rb_cModule, "plain_name", rb_module_plain_name, 0);
 
