@@ -1,6 +1,19 @@
 Do something like what you see in this directory
 if you want to reduce dependencies.
 
+Your project may look like this:
+
+  lib/myproject.rb
+  lib/myproject/morematerial.rb
+  lib/myproject/foreign/supplement.rb
+
+  File lib/myproject/morematerial.rb:
+    ...
+    require "myproject/foreign/supplement"
+    ...
+    if str.notempty? then
+    ...
+
 You can find an example in the project `ruby-nvim`
 resp. in the `nvim` gem.
 
